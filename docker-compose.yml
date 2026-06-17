@@ -1,0 +1,58 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: permission_service_db
+    environment:
+      POSTGRES_USER: permission_user
+      POSTGRES_PASSWORD: permission_password
+      POSTGRES_DB: permission_service
+    ports:
+      - "5432:6432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./migrations:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U permission_user -d permission_service"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: permission_service_cache
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: permission_service_api
+    environment:
+      DATABASE_URL: postgresql://permission_user:permission_password@postgres:5432/permission_service
+      REDIS_URL: redis://redis:6379
+      INTERNAL_AUTH_SECRET: dev-secret-change-in-prod
+      DEBUG: "true"
+      HOST: 0.0.0.0
+      PORT: 8000
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - .:/app
+    command: python run.py
+
+volumes:
+  postgres_data:
+  redis_data:
