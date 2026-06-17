@@ -1,11 +1,8 @@
-import os
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import JSONResponse
+from fastapi import FastAPI
 from contextlib import asynccontextmanager
 from app.core import DatabasePool, CacheClient
-from app.api import permissions, grants, resources, teams, audit, users
-
-INTERNAL_AUTH_SECRET = os.getenv("INTERNAL_AUTH_SECRET", "change-me-in-production")
+from app.middleware import verify_internal_auth
+from app.api.v1 import permissions, grants, resources, teams, audit, users
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -26,19 +23,8 @@ app = FastAPI(
 )
 
 @app.middleware("http")
-async def verify_internal_auth(request: Request, call_next):
-    """Verify internal authentication via X-Internal-Auth header"""
-    if request.url.path == "/health":
-        return await call_next(request)
-
-    auth_header = request.headers.get("X-Internal-Auth")
-    if auth_header != INTERNAL_AUTH_SECRET:
-        return JSONResponse(
-            status_code=401,
-            content={"detail": "Invalid or missing X-Internal-Auth header"},
-        )
-
-    return await call_next(request)
+async def auth_middleware(request, call_next):
+    return await verify_internal_auth(request, call_next)
 
 @app.get("/health")
 async def health_check():
