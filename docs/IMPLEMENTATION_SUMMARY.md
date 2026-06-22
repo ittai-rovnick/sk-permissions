@@ -41,9 +41,15 @@ sk-permissions/
 ## Core Features Implemented
 
 ### 1. Resource Hierarchy
-- 5 types: Workspace → Folder → Map → Group → Layer
+- 5 types: Workspace, Folder, Map, Group, Layer
+- **Flexible nesting**: Folders nest indefinitely, Groups nest indefinitely
 - Single tree with adjacency list + materialized path (ltree)
-- Parent-child validation enforced
+- Parent-child validation enforced:
+  - Workspace → Folder, Map, or Layer
+  - Folder → Folder (nested), Map, or Layer
+  - Map → Group or Layer
+  - Group → Group (nested) or Layer
+  - Layer → (leaf node)
 - Recursive descent/ascent via `ltree` for O(log n) operations
 
 ### 2. Role-Based Access Control

@@ -106,6 +106,30 @@ All endpoints require `X-Internal-Auth` header with the shared secret.
 - `GET /v1/audit/resource/{id}` - List resource audit
 - `GET /v1/audit/actor/{id}` - List actor's changes
 
+## Resource Hierarchy
+
+The service supports a flexible **5-level hierarchy** with nesting at multiple levels:
+
+```
+Workspace
+  ├── Folder (can contain nested folders, maps, and layers)
+  │   ├── Folder (nested - any depth)
+  │   ├── Map
+  │   │   ├── Group (can contain nested groups and layers)
+  │   │   │   ├── Group (nested - any depth)
+  │   │   │   └── Layer
+  │   │   └── Layer (direct child of map)
+  │   └── Layer (direct child of folder)
+  ├── Map
+  └── Layer (direct child of workspace)
+```
+
+**Key rules:**
+- Folders can nest indefinitely
+- Groups can nest indefinitely (within maps)
+- Layers are leaf nodes (cannot have children)
+- Layers can be children of maps, groups, or folders
+
 ## Key Concepts
 
 ### Roles (per-resource)

@@ -15,7 +15,7 @@ class ResourceService:
         "workspace": {"folder", "map", "layer"},
         "folder": {"folder", "map", "layer"},
         "map": {"group", "layer"},
-        "group": {"layer"},
+        "group": {"group", "layer"},
         "layer": set(),
     }
 

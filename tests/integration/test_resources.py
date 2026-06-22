@@ -98,6 +98,77 @@ async def test_unrestrict_resource(client, test_user, test_folder):
     assert data["is_restricted"] is False
 
 @pytest.mark.asyncio
+async def test_nested_folder(client, test_user, test_folder):
+    """Test creating a folder inside another folder"""
+    response = await client.post(
+        "/v1/resources",
+        json={
+            "type": "folder",
+            "name": "Nested Folder",
+            "parent_id": str(test_folder['id']),
+            "actor_user_id": str(test_user['id']),
+        }
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["type"] == "folder"
+    assert data["name"] == "Nested Folder"
+    assert data["parent_id"] == str(test_folder['id'])
+
+@pytest.mark.asyncio
+async def test_nested_group(client, test_user, test_map):
+    """Test creating a group inside another group"""
+    # First create a group in the map
+    group_response = await client.post(
+        "/v1/resources",
+        json={
+            "type": "group",
+            "name": "Parent Group",
+            "parent_id": str(test_map['id']),
+            "actor_user_id": str(test_user['id']),
+        }
+    )
+    assert group_response.status_code == 200
+    parent_group = group_response.json()
+
+    # Now create a nested group inside that group
+    nested_response = await client.post(
+        "/v1/resources",
+        json={
+            "type": "group",
+            "name": "Nested Group",
+            "parent_id": parent_group['id'],
+            "actor_user_id": str(test_user['id']),
+        }
+    )
+
+    assert nested_response.status_code == 200
+    nested_group = nested_response.json()
+    assert nested_group["type"] == "group"
+    assert nested_group["name"] == "Nested Group"
+    assert nested_group["parent_id"] == parent_group['id']
+
+@pytest.mark.asyncio
+async def test_layer_in_map(client, test_user, test_map):
+    """Test creating a layer directly in a map (without group)"""
+    response = await client.post(
+        "/v1/resources",
+        json={
+            "type": "layer",
+            "name": "Direct Layer",
+            "parent_id": str(test_map['id']),
+            "actor_user_id": str(test_user['id']),
+        }
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["type"] == "layer"
+    assert data["name"] == "Direct Layer"
+    assert data["parent_id"] == str(test_map['id'])
+
+@pytest.mark.asyncio
 async def test_invalid_hierarchy(client, test_user, test_folder):
     """Test that invalid parent-child hierarchy is rejected"""
     response = await client.post(

@@ -51,9 +51,28 @@ Visit `http://localhost:8000/docs` for interactive API docs.
 
 ### Resource Hierarchy
 
+The service supports a **flexible 5-level hierarchy** with nesting support:
+
 ```
-Workspace → Folder → Map → Group → Layer
+Workspace
+  ├── Folder (can nest, can contain maps and layers)
+  │   ├── Folder (nested)
+  │   ├── Map
+  │   │   ├── Group (can nest, can contain layers)
+  │   │   │   ├── Group (nested)
+  │   │   │   └── Layer
+  │   │   └── Layer (direct)
+  │   └── Layer (direct)
+  ├── Map
+  └── Layer (direct)
 ```
+
+**Validation Rules:**
+- Workspace → Folder, Map, or Layer
+- Folder → Folder (nested), Map, or Layer
+- Map → Group or Layer
+- Group → Group (nested) or Layer
+- Layer → (leaf node)
 
 All in one `resources` table, differentiated by `type`. Path is materialized via `ltree` for fast queries.
 

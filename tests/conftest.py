@@ -90,6 +90,26 @@ async def test_folder(db, test_user, test_workspace):
     return {"id": folder_id, "type": "folder", "name": "Test Folder", "parent_id": test_workspace['id']}
 
 @pytest.fixture
+async def test_map(db, test_user, test_folder):
+    """Create a test map"""
+    map_id = uuid4()
+    await db.execute(
+        """INSERT INTO resources (id, type, parent_id, name)
+           VALUES ($1, 'map', $2, 'Test Map')""",
+        map_id,
+        test_folder['id'],
+    )
+
+    await db.execute(
+        """INSERT INTO permission_grants (resource_id, grantee_type, grantee_id, role, granted_by)
+           VALUES ($1, 'user', $2, 'admin', $2)""",
+        map_id,
+        test_user['id'],
+    )
+
+    return {"id": map_id, "type": "map", "name": "Test Map", "parent_id": test_folder['id']}
+
+@pytest.fixture
 async def test_team(db):
     """Create a test team"""
     team_id = uuid4()

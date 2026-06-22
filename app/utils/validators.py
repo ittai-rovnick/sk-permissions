@@ -26,18 +26,3 @@ def validate_resource_type(resource_type: str) -> str:
             f"Invalid resource type '{resource_type}'. Must be one of {VALID_RESOURCE_TYPES}"
         )
     return resource_type
-
-def validate_parent_child_hierarchy(parent_type: str, child_type: str) -> bool:
-    """Validate parent-child relationship"""
-    valid_children = {
-        None: VALID_RESOURCE_TYPES,
-        "workspace": {"folder", "map", "layer"},
-        "folder": {"folder", "map", "layer"},
-        "map": {"group", "layer"},
-        "group": {"layer"},
-        "layer": set(),
-    }
-
-    if child_type not in valid_children.get(parent_type, set()):
-        raise InvalidRequest(f"Cannot create {child_type} under {parent_type}")
-    return True

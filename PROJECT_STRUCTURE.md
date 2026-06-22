@@ -101,10 +101,10 @@ sk-permissions/
 
 ### Separation of Concerns
 - **api/**: HTTP request handling only, delegates to services
-- **services/**: Business logic, authorization, data access
+- **services/**: Business logic, authorization, data access, hierarchy validation
 - **core/**: Infrastructure (database, cache, config)
 - **schemas/**: Data validation via Pydantic
-- **utils/**: Reusable helpers (errors, validators)
+- **utils/**: Reusable helpers (errors, validators, hierarchy rules)
 - **middleware/**: Cross-cutting concerns (auth)
 
 ### Layered Architecture

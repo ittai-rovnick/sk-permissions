@@ -17,7 +17,7 @@ async def list_resource_audit(
     """List audit log entries for a resource"""
     query = """
         SELECT pal.*, u.display_name as actor_name, r.name as resource_name,
-               CASE WHEN pg.grantee_type='team' THEN t.name ELSE gu.display_name END as grantee_name
+               CASE WHEN pal.grantee_type='team' THEN t.name ELSE gu.display_name END as grantee_name
         FROM permission_audit_log pal
         JOIN users u ON pal.actor_user_id = u.id
         JOIN resources r ON pal.resource_id = r.id
@@ -73,7 +73,7 @@ async def list_actor_audit(
     """List all audit log entries made by a specific actor"""
     query = """
         SELECT pal.*, u.display_name as actor_name, r.name as resource_name,
-               CASE WHEN pg.grantee_type='team' THEN t.name ELSE gu.display_name END as grantee_name
+               CASE WHEN pal.grantee_type='team' THEN t.name ELSE gu.display_name END as grantee_name
         FROM permission_audit_log pal
         JOIN users u ON pal.actor_user_id = u.id
         JOIN resources r ON pal.resource_id = r.id
